@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBloc Galaxia — Multi-éditeur radio</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; overflow: hidden; }
+
+        #multi-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .editeur-pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            position: relative;
+        }
+
+        .editeur-titre {
+            background: #6a2c91;
+            color: #fff;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .editeur-titre .pastille {
+            background: rgba(255,255,255,0.2);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+
+        .editeur-pane iframe {
+            flex: 1;
+            border: none;
+            width: 100%;
+        }
+
+        #separateur {
+            width: 6px;
+            background: #c0c0c0;
+            cursor: col-resize;
+            flex-shrink: 0;
+        }
+
+        #separateur:hover { background: #ff5501; }
+
+        #multi-toolbar {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #303030;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        #multi-toolbar button {
+            background: #4caa3c;
+            color: #fff;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            min-height: 32px;
+        }
+
+        #multi-toolbar button:hover { background: #3d8a30; }
+        #multi-toolbar button.secondaire { background: #6c757d; }
+        #multi-toolbar button.secondaire:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <div id="multi-container">
+        <div class="editeur-pane" id="pane-1">
+            <div class="editeur-titre">
+                <span>Éditeur 1</span>
+                <span class="pastille">Carte 1</span>
+            </div>
+            <iframe src="index.html?editeur=1" title="Éditeur carte 1"></iframe>
+        </div>
+
+        <div id="separateur"></div>
+
+        <div class="editeur-pane" id="pane-2">
+            <div class="editeur-titre">
+                <span>Éditeur 2</span>
+                <span class="pastille">Carte 2</span>
+            </div>
+            <iframe src="index.html?editeur=2" title="Éditeur carte 2"></iframe>
+        </div>
+    </div>
+
+    <div id="multi-toolbar">
+        <button id="btn-moitie">Moitié-moitié</button>
+        <button id="btn-simple" class="secondaire">Éditeur simple</button>
+        <button id="btn-fermer" class="secondaire">Fermer</button>
+    </div>
+
+    <script>
+        // Séparateur redimensionnable
+        (function() {
+            var sep = document.getElementById('separateur');
+            var pane1 = document.getElementById('pane-1');
+            var pane2 = document.getElementById('pane-2');
+            var isDragging = false;
+
+            sep.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                var container = document.getElementById('multi-container');
+                var rect = container.getBoundingClientRect();
+                var newWidth = e.clientX - rect.left;
+                var minWidth = 200;
+                newWidth = Math.max(minWidth, Math.min(rect.width - minWidth - 6, newWidth));
+                pane1.style.flex = '0 0 ' + newWidth + 'px';
+                pane2.style.flex = '1';
+            });
+
+            document.addEventListener('mouseup', function() {
+                isDragging = false;
+            });
+
+            // Boutons de la toolbar
+            document.getElementById('btn-moitie').addEventListener('click', function() {
+                pane1.style.flex = '1';
+                pane2.style.flex = '1';
+            });
+
+            document.getElementById('btn-simple').addEventListener('click', function() {
+                pane2.style.display = 'none';
+                sep.style.display = 'none';
+                pane1.style.flex = '1';
+            });
+
+            document.getElementById('btn-fermer').addEventListener('click', function() {
+                window.close();
+            });
+
+            // Script de vie pour le multi-éditeur
+            var id = Math.random().toString(36).substr(2, 9);
+            function sendVie() { fetch('/_vie?id=' + id).catch(function() {}); }
+            sendVie();
+            setInterval(sendVie, 5000);
+            window.addEventListener('pagehide', function() {
+                navigator.sendBeacon('/_ferme?id=' + id);
+            });
+        })();
+    </script>
+</body>
+</html>
