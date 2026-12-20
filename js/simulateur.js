@@ -265,6 +265,21 @@ window.S = {
         return unite === 'ms' ? ms : Math.round(ms / 100) / 10;
     },
 
+    // ---------- Moteurs ----------
+    moteur: function(canal, vitesse) {
+        if (!this.etat.modules) this.etat.modules = {};
+        var key = 'moteur_' + canal;
+        if (!this.etat.modules[key]) {
+            this.etat.modules[key] = { type: 'moteur', nom: 'Moteur ' + canal, etat: { vitesse: 0 } };
+        }
+        this.etat.modules[key].etat.vitesse = Math.max(-100, Math.min(100, Number(vitesse) || 0));
+        if (window.EB_simulateur_majModules) window.EB_simulateur_majModules();
+    },
+
+    moteurArreter: function(canal) {
+        this.moteur(canal, 0);
+    },
+
     // ---------- Boucle de simulation ----------
     boucle: function() {
         // Petite pause pour laisser le navigateur respirer
@@ -301,19 +316,31 @@ window.EB_simulateur = {
 
     _rendreCarte: function() {
         var html = `
+        <div id="carte-zones">
         <div id="carte-galaxia">
-            <div class="carte-ecran" id="carte-ecran"></div>
+            <div class="carte-label">GALAXIA</div>
+            <div class="carte-label-right">160×128</div>
+            <div class="carte-ecran-principal" id="carte-ecran"></div>
             <div class="carte-led" id="carte-led"></div>
-            <div class="carte-bouton a" id="btn-sim-a" title="Bouton A"></div>
-            <div class="carte-bouton b" id="btn-sim-b" title="Bouton B"></div>
+            <div class="carte-bouton-label a">A</div>
+            <div class="carte-bouton-label b">B</div>
+            <div class="carte-bouton a" id="btn-sim-a" data-label="A" title="Bouton A"></div>
+            <div class="carte-bouton b" id="btn-sim-b" data-label="B" title="Bouton B"></div>
             <div class="carte-grille">
                 <div class="touche" data-touche="n" title="Haut">▲</div>
                 <div class="touche" data-touche="w" title="Ouest">◀</div>
-                <div class="touche" data-touche="e" title="Est">▶</div>
                 <div class="touche" data-touche="s" title="Bas">▼</div>
+                <div class="touche" data-touche="e" title="Est">▶</div>
             </div>
-            <div class="carte-grove g1" title="Grove 1 (P19/P20)"></div>
-            <div class="carte-grove g2" title="Grove 2 (P7/P6)"></div>
+            <div class="carte-grove g1" title="Grove 1 (P19/P20)">G1</div>
+            <div class="carte-grove g2" title="Grove 2 (P7/P6)">G2</div>
+            <div class="carte-connecteur">
+                <div class="trou"></div><div class="trou"></div><div class="trou"></div>
+                <div class="trou"></div><div class="trou"></div>
+            </div>
+        </div>
+        <svg id="carte-cables" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5"></svg>
+        <div id="sim-modules-zones"></div>
         </div>
         <div class="sim-legend">
             <span>Ecran 160×128</span>
@@ -323,6 +350,57 @@ window.EB_simulateur = {
         this._attacherEvenements();
         this.majEcran();
         this.majLed();
+        this._rendreModulesConnectes();
+    },
+
+    // Rend les modules connectés à la carte avec leurs câbles
+    _rendreModulesConnectes: function() {
+        var zones = document.getElementById('sim-modules-zones');
+        var cablesSvg = document.getElementById('carte-cables');
+        if (!zones || !cablesSvg) return;
+
+        var modules = (window.S && window.S.etat && window.S.etat.modules) || {};
+        var broches = Object.keys(modules);
+        if (broches.length === 0) {
+            zones.innerHTML = '';
+            cablesSvg.innerHTML = '';
+            return;
+        }
+
+        var html = '';
+        var cables = '';
+        var carteRect = document.getElementById('carte-galaxia');
+        if (!carteRect) return;
+        var cw = carteRect.offsetWidth || 340;
+        var ch = carteRect.offsetHeight || 280;
+
+        broches.forEach(function(broche, idx) {
+            var mod = modules[broche];
+            var top = 20 + idx * 90;
+            // Position du port Grove correspondant
+            var portGauche = ['P7', 'P6', 'P0', 'P1', 'P2'].indexOf(broche) >= 0;
+            var portY = ch / 2 + (idx % 2 === 0 ? -15 : 15);
+            var portX = portGauche ? 0 : cw;
+            var modX = portGauche ? -80 : cw + 20;
+
+            html += '<div class="module-slot" style="top:' + top + 'px;left:' + (portGauche ? '0' : 'auto') + ';right:' + (portGauche ? 'auto' : '0') + '">' +
+                '<div class="module-svg">' + (window.EB_montage_dessin ? window.EB_montage_dessin(mod.type) : '') + '</div>' +
+                '<div class="module-name">' + (mod.nom || mod.type) + '</div>' +
+                '</div>';
+
+            // Câble courbe du port vers le module
+            var endX = portGauche ? -60 : cw + 60;
+            var endY = top + 25;
+            var ctrlX1 = portX + (portGauche ? -30 : 30);
+            var ctrlY1 = portY;
+            var ctrlX2 = endX + (portGauche ? 30 : -30);
+            var ctrlY2 = endY;
+            cables += '<path d="M ' + portX + ' ' + portY +
+                ' C ' + ctrlX1 + ' ' + ctrlY1 + ', ' + ctrlX2 + ' ' + ctrlY2 + ', ' + endX + ' ' + endY + '"/>';
+        });
+
+        zones.innerHTML = html;
+        cablesSvg.innerHTML = cables;
     },
 
     _attacherEvenements: function() {
@@ -386,40 +464,39 @@ window.EB_simulateur = {
         var capteurDiv = document.getElementById('capteurs-simules');
         if (!capteurDiv) return;
 
+        function slider(id, label, min, max, step, value, unit) {
+            return '<label><span>' + label + '</span>' +
+                '<input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + value + '">' +
+                '<output id="' + id + '-out">' + value + (unit || '') + '</output></label>';
+        }
+
         var html = '';
-        // Lumière
-        html += '<label>Lumière <input type="range" id="cap-lumiere" min="0" max="4095" value="512"></label>';
-        // Température
-        html += '<label>Température <input type="range" id="cap-temp" min="-20" max="60" step="0.5" value="21.5"></label>';
-        // Accéléromètre (inclinaison simulée)
-        html += '<label>Accélo X <input type="range" id="cap-accx" min="-2" max="2" step="0.1" value="0"></label>';
-        html += '<label>Accélo Y <input type="range" id="cap-accy" min="-2" max="2" step="0.1" value="0"></label>';
-        html += '<label>Accélo Z <input type="range" id="cap-accz" min="-2" max="2" step="0.1" value="1"></label>';
-        // Boussole
-        html += '<label>Cap <input type="range" id="cap-cap" min="0" max="359" value="0"></label>';
+        html += slider('cap-lumiere', 'Lumière', 0, 4095, 1, 512);
+        html += slider('cap-temp', 'Température', -20, 60, 0.5, 21.5, '°');
+        html += slider('cap-accx', 'Accélo X', -2, 2, 0.1, 0);
+        html += slider('cap-accy', 'Accélo Y', -2, 2, 0.1, 0);
+        html += slider('cap-accz', 'Accélo Z', -2, 2, 0.1, 1);
+        html += slider('cap-cap', 'Cap', 0, 359, 1, 0, '°');
 
         capteurDiv.innerHTML = html;
 
-        // Événements
-        var self = this;
-        document.getElementById('cap-lumiere').addEventListener('input', function() {
-            S.etat.capteurs.lumiere = parseInt(this.value, 10);
-        });
-        document.getElementById('cap-temp').addEventListener('input', function() {
-            S.etat.capteurs.temperature = parseFloat(this.value);
-        });
-        document.getElementById('cap-accx').addEventListener('input', function() {
-            S.etat.capteurs.acc_x = parseFloat(this.value);
-        });
-        document.getElementById('cap-accy').addEventListener('input', function() {
-            S.etat.capteurs.acc_y = parseFloat(this.value);
-        });
-        document.getElementById('cap-accz').addEventListener('input', function() {
-            S.etat.capteurs.acc_z = parseFloat(this.value);
-        });
-        document.getElementById('cap-cap').addEventListener('input', function() {
-            S.etat.capteurs.cap = parseInt(this.value, 10);
-        });
+        function bindSlider(id, setter) {
+            var input = document.getElementById(id);
+            var out = document.getElementById(id + '-out');
+            if (!input) return;
+            input.addEventListener('input', function() {
+                var v = parseFloat(this.value);
+                setter(v);
+                if (out) out.textContent = v;
+            });
+        }
+
+        bindSlider('cap-lumiere', function(v) { S.etat.capteurs.lumiere = v; });
+        bindSlider('cap-temp', function(v) { S.etat.capteurs.temperature = v; });
+        bindSlider('cap-accx', function(v) { S.etat.capteurs.acc_x = v; });
+        bindSlider('cap-accy', function(v) { S.etat.capteurs.acc_y = v; });
+        bindSlider('cap-accz', function(v) { S.etat.capteurs.acc_z = v; });
+        bindSlider('cap-cap', function(v) { S.etat.capteurs.cap = v; });
     },
 
     // ---------- Mise à jour visuelle ----------
@@ -570,6 +647,11 @@ window.EB_simulateur_majEcran = function() { window.EB_simulateur.majEcran(); };
 window.EB_simulateur_majLed = function() { window.EB_simulateur.majLed(); };
 window.EB_simulateur_majSon = function() { window.EB_simulateur.majSon(); };
 window.EB_simulateur_majBroche = function(nom) { window.EB_simulateur.majBroche(nom); };
+window.EB_simulateur_majModules = function() {
+    if (window.EB_simulateur && window.EB_simulateur._rendreModulesConnectes) {
+        window.EB_simulateur._rendreModulesConnectes();
+    }
+};
 
 // ============================================================
 // Initialisation au chargement

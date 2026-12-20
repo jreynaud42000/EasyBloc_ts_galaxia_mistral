@@ -53,6 +53,39 @@ Blockly.Python.definitions_['def_dht'] =
     "    return capteur.temperature() if grandeur == 't' else capteur.humidity()";
 
 // ============================================================
+// Blocs : Moteurs (canal I2C)
+// ============================================================
+
+Blockly.Blocks['g_moteur_canal'] = {
+    init: function() {
+        this.appendDummyInput()
+            .appendField('moteur canal')
+            .appendField(new Blockly.FieldDropdown([['1', '1'], ['2', '2']]), 'CANAL');
+        this.appendValueInput('VITESSE')
+            .setCheck('Number')
+            .appendField('vitesse');
+        this.appendDummyInput()
+            .appendField('%');
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour('#E8590C');
+        this.setTooltip('Contrôle un moteur sur la plaque de moteur I2C. Vitesse de -100 % à 100 %.');
+    }
+};
+
+Blockly.Blocks['g_moteur_arreter'] = {
+    init: function() {
+        this.appendDummyInput()
+            .appendField('arrêter le moteur canal')
+            .appendField(new Blockly.FieldDropdown([['1', '1'], ['2', '2']]), 'CANAL');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour('#E8590C');
+    }
+};
+
+// ============================================================
 // Blocs : Moteurs et son
 // ============================================================
 
@@ -277,6 +310,55 @@ Blockly.Blocks['g_module_sortie'] = {
 };
 
 // ============================================================
+// Générateurs Python : Moteurs
+// ============================================================
+
+Blockly.Python['g_moteur_canal'] = function(block) {
+    var canal = block.getFieldValue('CANAL');
+    var vitesse = Blockly.Python.valueToCode(block, 'VITESSE', Blockly.Python.ORDER_NONE) || '50';
+    Blockly.Python.definitions_['import_machine'] = 'import machine';
+    Blockly.Python.definitions_['import_time'] = 'import time';
+    Blockly.Python.definitions_['grove_compat'] = Blockly.Python.definitions_['grove_compat'];
+    Blockly.Python.definitions_['grove_moteur'] =
+        "_moteurs = {}\n" +
+        "def _moteur(canal):\n" +
+        "    if canal not in _moteurs:\n" +
+        "        # Plaque de moteur I2C (TCA9554 + driver TB6612)\n" +
+        "        _moteurs[canal] = {'canal': canal, 'vitesse': 0}\n" +
+        "    return _moteurs[canal]\n" +
+        "def regler_moteur(canal, vitesse):\n" +
+    "    m = _moteur(canal)\n" +
+    "    m['vitesse'] = max(-100, min(100, int(vitesse)))\n" +
+    "    # Envoi I2C vers la plaque de moteur\n" +
+    "    i2c.init()\n" +
+    "    dir_pin = 0x01 if m['vitesse'] >= 0 else 0x02\n" +
+    "    pwm_val = abs(m['vitesse']) * 255 // 100\n" +
+    "    i2c.write(0x10, bytes([canal, dir_pin, pwm_val]))";
+    return 'regler_moteur(' + canal + ', ' + vitesse + ')\n';
+};
+
+Blockly.Python['g_moteur_arreter'] = function(block) {
+    var canal = block.getFieldValue('CANAL');
+    Blockly.Python.definitions_['import_machine'] = 'import machine';
+    Blockly.Python.definitions_['import_time'] = 'import time';
+    Blockly.Python.definitions_['grove_compat'] = Blockly.Python.definitions_['grove_compat'];
+    Blockly.Python.definitions_['grove_moteur'] =
+        "_moteurs = {}\n" +
+        "def _moteur(canal):\n" +
+        "    if canal not in _moteurs:\n" +
+        "        _moteurs[canal] = {'canal': canal, 'vitesse': 0}\n" +
+    "    return _moteurs[canal]\n" +
+    "def regler_moteur(canal, vitesse):\n" +
+    "    m = _moteur(canal)\n" +
+    "    m['vitesse'] = max(-100, min(100, int(vitesse)))\n" +
+    "    i2c.init()\n" +
+    "    dir_pin = 0x01 if m['vitesse'] >= 0 else 0x02\n" +
+    "    pwm_val = abs(m['vitesse']) * 255 // 100\n" +
+    "    i2c.write(0x10, bytes([canal, dir_pin, pwm_val]))";
+    return 'regler_moteur(' + canal + ', 0)\n';
+};
+
+// ============================================================
 // Générateurs Python
 // ============================================================
 
@@ -398,6 +480,22 @@ Blockly.Python['g_module_sortie'] = function(block) {
 // ============================================================
 
 window.EB_SIM_GENERATEURS = window.EB_SIM_GENERATEURS || {};
+
+// ============================================================
+// Générateurs de simulation : Moteurs
+// ============================================================
+
+window.EB_SIM_GENERATEURS['g_moteur_canal'] = function(block) {
+    var canal = block.getFieldValue('CANAL');
+    var v = block.getInputTargetBlock('VITESSE');
+    var vv = v && window.EB_simValue ? window.EB_simValue(v) : '50';
+    return "S.moteur('" + canal + "', " + vv + ');';
+};
+
+window.EB_SIM_GENERATEURS['g_moteur_arreter'] = function(block) {
+    var canal = block.getFieldValue('CANAL');
+    return "S.moteurArreter('" + canal + "');";
+};
 
 window.EB_SIM_GENERATEURS['g_servo'] = function(block) {
     var broche = block.getFieldValue('BROCHE');
