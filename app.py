@@ -82,7 +82,7 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
-def trouver_port_disponible(start_port=NPORTS):
+def trouver_port_disponible(start_port=PORT_DEFAUT):
     """Trouve le premier port disponible à partir de start_port."""
     for port in range(start_port, start_port + NPORTS):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:

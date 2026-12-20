@@ -2,6 +2,36 @@
    EasyBloc Galaxia — Styles d'interface
    ============================================================ */
 
+/* ---------- Police Inter ---------- */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../lib/polices/inter-var.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../lib/polices/inter-500.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../lib/polices/inter-600.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../lib/polices/inter-700.woff2') format('woff2');
+}
+
 /* ---------- Variables de thème ---------- */
 :root {
     --font: 'Inter', 'Segoe UI', Arial, sans-serif;
@@ -331,6 +361,12 @@ select, input {
     word-wrap: break-word;
 }
 
+/* Coloration syntaxique Python */
+.py-comment { color: #6a9955; font-style: italic; }
+.py-mot-cle { color: #569cd6; }
+.py-texte { color: #ce9178; }
+.py-nombre { color: #b5cea8; }
+
 /* ---------- Console ---------- */
 #console-container {
     height: 150px;
@@ -446,4 +482,228 @@ select, input {
     .btn-bandeau .libelle {
         display: none;
     }
+}
+
+/* ---------- Menus déroulants ---------- */
+.menu-deroulant {
+    position: fixed;
+    z-index: 10000;
+    background: var(--fond-saisie);
+    border: 1px solid var(--bordure-chrome);
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    min-width: 220px;
+    padding: 4px;
+}
+
+.menu-entree {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    background: transparent;
+    color: var(--texte-saisie);
+    font-size: 13px;
+    text-align: left;
+    border-radius: 4px;
+    min-height: 32px;
+}
+
+.menu-entree:hover {
+    background: var(--fond-chrome);
+}
+
+.menu-entree.coche::before {
+    content: '✓';
+    color: var(--accent);
+    font-weight: bold;
+    width: 16px;
+}
+
+.menu-entree .raccourci {
+    margin-left: auto;
+    font-size: 11px;
+    opacity: 0.5;
+}
+
+.menu-separateur {
+    height: 1px;
+    background: var(--bordure-chrome);
+    margin: 4px 8px;
+}
+
+/* ---------- Simulateur : écran ---------- */
+.ecran-ligne {
+    color: #00ff00;
+    font-family: 'Consolas', monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ecran-graph {
+    display: flex;
+    align-items: flex-end;
+    gap: 1px;
+    height: 100%;
+    padding: 4px;
+}
+
+.ecran-bar {
+    flex: 1;
+    background: #00ff00;
+    min-width: 2px;
+}
+
+.ecran-texte {
+    position: absolute;
+    font-family: 'Consolas', monospace;
+    font-size: 10px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.ecran-rect {
+    position: absolute;
+    pointer-events: none;
+}
+
+.sim-legend {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 10px;
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+#capteurs-simules label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    padding: 4px 0;
+}
+
+#capteurs-simules input[type="range"] {
+    flex: 1;
+    min-height: auto;
+}
+
+/* ---------- Graphique ---------- */
+.graphique-tools {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.graphique-tools select,
+.graphique-tools button {
+    font-size: 12px;
+    min-height: 28px;
+}
+
+#graphique-canvas {
+    display: block;
+    margin: 0 auto;
+}
+
+/* ---------- Recherche dans la toolbox ---------- */
+.blocklyToolboxDiv .blocklyToolboxSearch,
+.blocklyToolboxDiv input[placeholder*="Rechercher"],
+.blocklyToolboxDiv input[placeholder*="Search"] {
+    margin: 4px 8px !important;
+    padding: 6px 10px !important;
+    border: 1px solid var(--bordure-chrome) !important;
+    border-radius: 6px !important;
+    font-size: 13px !important;
+    min-height: 32px !important;
+    background: var(--fond-saisie) !important;
+    color: var(--texte-saisie) !important;
+    width: calc(100% - 16px) !important;
+    box-sizing: border-box !important;
+}
+
+/* ---------- Icônes de catégories ---------- */
+.blocklyToolboxDiv .blocklyTreeRow {
+    position: relative;
+}
+
+.blocklyToolboxDiv .blocklyTreeRow::before {
+    content: '';
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex-shrink: 0;
+    vertical-align: middle;
+}
+
+/* Couleurs par catégorie (basées sur l'ordre ou le nom) */
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Programme"]::before { background: #E8590C; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Affichage"]::before { background: #E03131; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Boutons"]::before { background: #495057; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Capteurs"]::before { background: #9C8F1E; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Son"]::before { background: #622D86; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Radio"]::before { background: #1864AB; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Broches"]::before { background: #5C6770; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Temps"]::before { background: #1098AD; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Modules"]::before { background: #E8590C; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Grove"]::before { background: #2B8A3E; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Réseau"]::before,
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Reseau"]::before { background: #1864AB; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Logique"]::before { background: #FCC419; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Boucles"]::before { background: #FD7E14; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Maths"]::before { background: #82C91E; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Texte"]::before { background: #5C6770; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Listes"]::before { background: #5C6770; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Variables"]::before { background: #995BA5; }
+.blocklyToolboxDiv .blocklyTreeRow[data-category*="Fonctions"]::before { background: #995BA5; }
+
+/* Fallback : couleur générique si pas de data-category */
+.blocklyToolboxDiv .blocklyTreeRow:not([data-category])::before { background: #adb5bd; }
+
+/* ---------- Header simulateur stylisé ---------- */
+#simulator-container .panel-header {
+    background: linear-gradient(135deg, #6a2c91, #4a1c6b);
+    color: #fff;
+    padding: 8px 12px;
+}
+
+#simulator-container .panel-header h3 {
+    color: #fff;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#simulator-container .panel-header .sim-badge {
+    background: #ffd700;
+    color: #303030;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+}
+
+#simulator-container .panel-header .panel-tools button {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.3);
+    color: #fff;
+}
+
+#simulator-container .panel-header .panel-tools button:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+#simulator-container .panel-header .etat {
+    color: rgba(255,255,255,0.7);
 }
