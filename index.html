@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBloc Galaxia</title>
+    <link rel="stylesheet" href="css/interface.css">
+    <link rel="stylesheet" href="css/galaxia.css">
+    <link rel="stylesheet" href="css/reseau.css">
+    <script>
+        // Applique le thème enregistré avant le premier rendu (pas de flash)
+        (function() {
+            try {
+                var theme = localStorage.getItem('eb_theme') || 'light';
+                var contrast = localStorage.getItem('eb_contraste') || 'normal';
+                var saison = localStorage.getItem('eb_saison') || 'aucune';
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-contrast', contrast);
+                document.documentElement.setAttribute('data-saison', saison);
+            } catch(e) {}
+        })();
+    </script>
+</head>
+<body>
+    <!-- Bandeau -->
+    <header id="bandeau">
+        <div class="bandeau-gauche">
+            <span class="logo">Technologie Services</span>
+            <button id="menu-affichage" class="btn-bandeau">Affichage ▾</button>
+            <button id="menu-fichier" class="btn-bandeau">Fichier ▾</button>
+            <span id="nom-programme" class="nom-programme" title="Cliquer pour renommer">Programme</span>
+            <button id="btn-defaire" class="btn-icone" title="Défaire (Ctrl+Z)" aria-label="Défaire">↶</button>
+            <button id="btn-refaire" class="btn-icone" title="Refaire (Ctrl+Maj+Z)" aria-label="Refaire">↷</button>
+            <button id="btn-capture" class="btn-icone" title="Capture (image PNG)" aria-label="Capture">📷</button>
+        </div>
+        <div class="bandeau-centre">
+            <button id="btn-console" class="btn-bascule active">Console</button>
+            <button id="btn-simulation" class="btn-bascule active">Simulation</button>
+            <button id="btn-code" class="btn-bascule active">Code</button>
+            <button id="btn-radio" class="btn-bandeau">Radio</button>
+        </div>
+        <div class="bandeau-droit">
+            <select id="select-carte" title="Carte">
+                <option value="galaxia">Galaxia</option>
+            </select>
+            <button id="btn-connecter" class="btn-vert">Connecter</button>
+            <button id="btn-televerser" class="btn-vert">Téléverser</button>
+            <button id="btn-lancer-sim" class="btn-principal">Lancer la simulation</button>
+            <button id="btn-options" class="btn-icone" title="Options" aria-label="Options" style="display:none">⚙</button>
+            <button id="menu-aide" class="btn-bandeau">Aide ▾</button>
+            <span class="version">Galaxia V0.9</span>
+        </div>
+    </header>
+
+    <!-- Conteneur principal -->
+    <div id="main-container">
+        <!-- Zone Blockly -->
+        <div id="blockly-wrapper">
+            <div id="blocklyDiv"></div>
+        </div>
+
+        <!-- Séparateur -->
+        <div id="separator-h" class="separator"></div>
+
+        <!-- Panneau Simulation -->
+        <div id="simulator-container" class="panel">
+            <div class="panel-header">
+                <h3>Simulateur visuel — Galaxia</h3>
+                <div class="panel-tools">
+                    <button id="sim-affichage" class="btn-small">Affichage ▾</button>
+                    <button id="sim-carte" class="btn-small">Carte ▾</button>
+                    <button id="sim-reseau" class="btn-small">Réseau</button>
+                    <button id="sim-reinit" class="btn-small">Réinitialiser</button>
+                    <button id="sim-agrandir" class="btn-small">Agrandir</button>
+                    <span id="sim-etat" class="etat">Simulation arrêtée</span>
+                </div>
+            </div>
+            <div id="sim-carte-container">
+                <!-- La carte dessinée sera injectée par simulateur.js -->
+            </div>
+            <div class="sim-controls">
+                <button id="btn-secoue">Secouer la carte</button>
+                <button id="btn-voir-montage">Voir le montage</button>
+            </div>
+            <div class="sim-panels">
+                <div class="volet" id="volet-capteurs">
+                    <h4>Capteurs simulés</h4>
+                    <div id="capteurs-simules"></div>
+                </div>
+                <div class="volet" id="volet-modules">
+                    <h4>Gestes, radio, broches et modules</h4>
+                    <div id="modules-simules"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Séparateur -->
+        <div id="separator-v" class="separator"></div>
+
+        <!-- Panneau Code -->
+        <div id="code-container" class="panel">
+            <div class="panel-header">
+                <h3>Transcription MicroPython</h3>
+                <button id="btn-copier-code" class="btn-small">Copier</button>
+            </div>
+            <pre id="code-python"><code></code></pre>
+        </div>
+    </div>
+
+    <!-- Console -->
+    <div id="console-container">
+        <div class="console-header">
+            <div class="console-tabs">
+                <button class="tab-active" data-tab="console">Console</button>
+                <button data-tab="graphique">Graphique</button>
+            </div>
+            <div class="console-tools">
+                <button id="console-connecter" class="btn-small">Connecter</button>
+                <button id="console-interrompre" class="btn-small">Interrompre</button>
+                <button id="console-effacer" class="btn-small">Effacer</button>
+                <button id="console-reduire" class="btn-small">✕</button>
+            </div>
+        </div>
+        <div id="console-content">
+            <div id="console-lignes"></div>
+            <div id="graphique-content" style="display:none">
+                <canvas id="graphique-canvas"></canvas>
+            </div>
+        </div>
+        <div class="console-input">
+            <input type="text" id="console-saisie" placeholder="REPL...">
+            <button id="console-envoyer">Envoyer</button>
+        </div>
+    </div>
+
+    <!-- Scripts : ordre important ! -->
+    <!-- Blockly -->
+    <script src="lib/blockly/blockly_compressed.js"></script>
+    <script src="lib/blockly/blocks_compressed.js"></script>
+    <script src="lib/blockly/python_compressed.js"></script>
+    <script src="lib/blockly/javascript_compressed.js"></script>
+    <script src="lib/blockly/msg/fr.js"></script>
+
+    <!-- Application -->
+    <script src="js/icones.js"></script>
+    <script src="js/themes.js"></script>
+    <script src="js/blocs.js"></script>
+    <script src="js/blocs2.js"></script>
+    <script src="js/grove.js"></script>
+    <script src="js/reseau.js"></script>
+    <script src="js/boite.js"></script>
+    <script src="js/options.js"></script>
+    <script src="js/simulateur.js"></script>
+    <script src="js/serie.js"></script>
+    <script src="js/graphique.js"></script>
+    <script src="js/fiches.js"></script>
+    <script src="js/tuto.js"></script>
+    <script src="js/bandeau.js"></script>
+    <script src="js/montage-galaxia.js"></script>
+    <script src="js/reseau-vue.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Modules ES -->
+    <script type="module" src="js/montage.js"></script>
+    <script type="module" src="js/exercices.js"></script>
+
+    <!-- Script de vie (heartbeat) -->
+    <script>
+        (function() {
+            var id = Math.random().toString(36).substr(2, 9);
+            function sendVie() {
+                fetch('/_vie?id=' + id).catch(function() {});
+            }
+            sendVie();
+            setInterval(sendVie, 5000);
+            window.addEventListener('pageshow', sendVie);
+            window.addEventListener('pagehide', function() {
+                navigator.sendBeacon('/_ferme?id=' + id);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+/* EasyBloc Galaxia — Styles de la carte dessinée */
+
+#carte-galaxia {
+    width: 320px;
+    height: 256px;
+    background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+    border-radius: 12px;
+    border: 3px solid #404040;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.carte-ecran {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 128px;
+    background: #0a0a0a;
+    border: 2px solid #333;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.carte-led {
+    position: absolute;
+    top: 10px;
+    right: 30px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #333;
+    transition: background 0.2s;
+}
+
+.carte-led.allumee {
+    background: #ff0000;
+    box-shadow: 0 0 10px #ff0000;
+}
+
+.carte-bouton {
+    position: absolute;
+    bottom: 20px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #444;
+    border: 2px solid #555;
+    cursor: pointer;
+}
+
+.carte-bouton.a { left: 40px; }
+.carte-bouton.b { right: 40px; }
+
+.carte-bouton.appuye {
+    background: #666;
+    transform: scale(0.95);
+}
+
+.carte-grille {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 4px;
+}
+
+.carte-grille .touche {
+    width: 24px;
+    height: 24px;
+    background: #444;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: #888;
+    cursor: pointer;
+}
+
+.carte-grille .touche.touchee {
+    background: #666;
+    color: #fff;
+}
+
+.carte-grove {
+    position: absolute;
+    width: 40px;
+    height: 20px;
+    background: #2B8A3E;
+    border-radius: 4px;
+}
+
+.carte-grove.g1 { top: 50%; right: -20px; transform: translateY(-50%); }
+.carte-grove.g2 { top: 50%; left: -20px; transform: translateY(-50%); }
