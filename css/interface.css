@@ -331,6 +331,12 @@ select, input {
     word-wrap: break-word;
 }
 
+/* Coloration syntaxique Python */
+.py-comment { color: #6a9955; font-style: italic; }
+.py-mot-cle { color: #569cd6; }
+.py-texte { color: #ce9178; }
+.py-nombre { color: #b5cea8; }
+
 /* ---------- Console ---------- */
 #console-container {
     height: 150px;
