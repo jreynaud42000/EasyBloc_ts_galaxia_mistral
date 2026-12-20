@@ -336,6 +336,77 @@ function construireBoite() {
                     },
                     {
                         kind: 'category',
+                        name: 'Capteur de couleur',
+                        contents: [
+                            { kind: 'label', text: 'Bientôt disponible' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Capteur de gestes',
+                        contents: [
+                            { kind: 'label', text: 'Bientôt disponible' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Environnement',
+                        contents: [
+                            { kind: 'label', text: 'Bientôt disponible' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Horloge (RTC)',
+                        contents: [
+                            { kind: 'label', text: 'Bientôt disponible' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'LED',
+                        contents: [
+                            { kind: 'block', type: 'g_led_couleur' },
+                            { kind: 'block', type: 'g_led_rvb' },
+                            { kind: 'block', type: 'g_led_eteindre' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Lecteur MP3',
+                        contents: [
+                            { kind: 'label', text: 'Bientôt disponible' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Moteurs et relais',
+                        contents: [
+                            { kind: 'block', type: 'g_moteur_canal', inputs: {
+                                VITESSE: { shadow: { type: 'math_number', fields: { NUM: 50 } } }
+                            }},
+                            { kind: 'block', type: 'g_moteur_arreter' },
+                            { kind: 'block', type: 'g_module_sortie', inputs: {
+                                ETAT: { shadow: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } }
+                            }}
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Potentiomètre',
+                        contents: [
+                            { kind: 'block', type: 'g_module_analogique' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
+                        name: 'Ultrason',
+                        contents: [
+                            { kind: 'block', type: 'g_ultrason' }
+                        ]
+                    },
+                    {
+                        kind: 'category',
                         name: 'Capteurs DHT',
                         contents: [
                             { kind: 'block', type: 'grove_dht11_definir' },

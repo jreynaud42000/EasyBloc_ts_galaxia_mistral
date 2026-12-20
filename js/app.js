@@ -53,6 +53,22 @@ function initBlockly() {
     // Crée le workspace
     EBApp.workspace = Blockly.inject('blocklyDiv', options);
 
+    // Active la recherche de blocs dans la toolbox
+    if (EBApp.workspace.getToolbox()) {
+        EBApp.workspace.getToolbox().initSearch();
+    }
+
+    // Ajoute les data-category aux lignes de toolbox pour les icônes CSS
+    setTimeout(function() {
+        var rows = document.querySelectorAll('.blocklyToolboxDiv .blocklyTreeRow');
+        rows.forEach(function(row) {
+            var label = row.querySelector('.blocklyTreeLabel');
+            if (label && !row.hasAttribute('data-category')) {
+                row.setAttribute('data-category', label.textContent || '');
+            }
+        });
+    }, 500);
+
     // Programme de départ : deux chapeaux non reliés
     creerProgrammeDepart(EBApp.workspace);
 
